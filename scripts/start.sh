@@ -3,6 +3,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 ./scripts/bootstrap.sh
+validate_compose
 # Recreating app invalidates a shared network namespace. Leave publication off
 # until the operator explicitly reapplies the verified OAuth/Funnel configuration.
 ./scripts/publish.sh off

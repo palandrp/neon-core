@@ -1,6 +1,6 @@
 # Deploy and bootstrap
 
-Requirements: Git, Bash, Docker Engine/Desktop with Compose v2.24+, curl, browser. Linux host or Linux VM (WSL2 with Docker Desktop integration is supported). The host must remain powered, awake and connected for remote access. Install Docker using the [official instructions](https://docs.docker.com/engine/install/).
+Requirements: Git, Bash, Python 3, Docker Engine/Desktop with Compose v2.24+, curl, browser. Linux host or Linux VM (WSL2 with Docker Desktop integration is supported). The host must remain powered, awake and connected for remote access. Install Docker using the [official instructions](https://docs.docker.com/engine/install/).
 
 ## Start
 
@@ -22,7 +22,7 @@ APP_TIMEZONE=UTC
 LOCAL_URL=http://localhost:8080
 ```
 
-If using another port, set `NEON_PORT` in the host environment and match `LOCAL_URL`. Restart with `./scripts/start.sh` after changing settings. Local mode binds the host port to loopback. Use an SSH local tunnel for remote host administration.
+For the first start, `NEON_PORT` sets the initial port. After bootstrap, lifecycle scripts derive the host port from the literal `LOCAL_URL` in `private/settings.env`. Restart with `./scripts/start.sh` after changing settings. For direct Compose commands, run from the product root or export `NEON_ROOT` as its absolute path. Export the matching `NEON_PORT` before creating containers. Local mode binds the host port to loopback. Use an SSH local tunnel for remote host administration.
 
 ## First account
 

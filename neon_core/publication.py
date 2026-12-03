@@ -25,8 +25,12 @@ def node_origin(status):
 def preflight(origin):
     """Check configured origin, an enabled administrator and the live OAuth listener."""
     from . import db, web
-    if not web.OAUTH or web.BASE != origin or os.getenv('PUBLIC_PROXY_PORT') != '8081':
-        raise ValueError('Configure PUBLIC_URL to the exact node origin and Google OAuth credentials, then recreate the app.')
+    if not web.OAUTH:
+        raise ValueError('App container is not in OAuth mode; check PUBLIC_URL and Google credentials, then recreate app.')
+    if web.BASE != origin:
+        raise ValueError(f'PUBLIC_URL does not match the enrolled node origin ({origin}). Check the existing Tailscale identity before changing OAuth settings.')
+    if os.getenv('PUBLIC_PROXY_PORT') != '8081':
+        raise ValueError('App container PUBLIC_PROXY_PORT must be 8081.')
     with db.transaction() as c:
         if not c.execute("SELECT 1 FROM users WHERE role='admin' AND enabled=1 LIMIT 1").fetchone():
             raise ValueError('Provision an enabled administrator before publication.')

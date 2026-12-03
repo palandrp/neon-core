@@ -65,6 +65,6 @@ Common globals: `api`, `esc`, `attr`, `fmt`, `table`, `kpi`, `badge`, `empty`, `
 
 ## Deployment
 
-Use the shared Dockerfile and Compose services under `core/deploy/`. Extend `app` and `tailscale` in the product's Compose file; declare its persistent volumes and manifest environment. All paths in the shared fragment are relative to the product root. Existing installations must retain their Compose project name, logical volume keys, database filename and cookie prefix. See [deployment](admin/deployment.md).
+Use the shared Dockerfile and Compose services under `core/deploy/`. Extend `app` and `tailscale` in the product's Compose file; declare its persistent volumes and manifest environment. Lifecycle wrappers export the absolute product root as `NEON_ROOT`. The shared Compose fragment uses it for required private env files and the Tailscale configuration bind mount; direct Compose commands default to the current working directory. Existing installations must retain their Compose project name, logical volume keys, database filename and cookie prefix. See [deployment](admin/deployment.md).
 
 When renaming a product package, set `NEON_PREVIOUS_RUNTIME_MODULE` in `product.env` to its previous import name. The update helper detects the installed package for pre-update backup and publication inspection; the new package is used after recreation.

@@ -34,11 +34,19 @@ harden() {
 }
 initialize() {
   stop_publication || return 1
-  if [[ ! -f private/tailscale.env ]]; then
-    printf 'TS_HOSTNAME=%s\n# TS_AUTHKEY=\n' "$NEON_SLUG" > private/tailscale.env || return 1
+  # Publication must not replace a running application container. A stopped
+  # deployment can be recreated using the configured host port.
+  local running binding
+  running=$(docker compose ps --status running -q app) || return 1
+  if [[ -n "$running" ]]; then
+    binding=$(docker compose port app 8080) || return 1
+    [[ "$binding" == "127.0.0.1:$NEON_PORT" ]] || { echo "LOCAL_URL port $NEON_PORT differs from app binding $binding; reconcile before publishing." >&2; return 1; }
+    docker compose up -d --no-recreate --wait app >&2 || return 1
+  else
+    docker compose up -d --wait app >&2 || return 1
   fi
-  chmod 600 private/tailscale.env || return 1
-  docker compose up -d --wait app >&2 || return 1
+  binding=$(docker compose port app 8080) || return 1
+  [[ "$binding" == "127.0.0.1:$NEON_PORT" ]] || { echo 'Unexpected app binding; publication stopped.' >&2; return 1; }
   "${compose[@]}" up -d --no-deps tailscale >&2 || return 1
   local origin
   for ((i=0; i<60; i++)); do
@@ -51,10 +59,14 @@ initialize() {
 }
 case "${1:-}" in
   init)
+    ./scripts/bootstrap.sh
+    validate_compose
     # Enrollment only: an empty Serve config never enables public access.
     if ! initialize; then failed_publication; exit 1; fi
     ;;
   on)
+    ./scripts/bootstrap.sh
+    validate_compose --oauth
     # Start from an unpublished state. Any failure after enrollment shuts it down.
     trap failed_publication EXIT
     origin=$(initialize)

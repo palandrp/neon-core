@@ -7,8 +7,8 @@ services:
       args:
         PRODUCT_PACKAGE: ${NEON_PRODUCT_PACKAGE:-product}
     env_file:
-      - path: ./private/settings.env
-        required: false
+      - path: ${NEON_ROOT:-${PWD}}/private/settings.env
+        required: true
     environment:
       DATA_DIR: /data
       PORT: '8080'
@@ -44,8 +44,8 @@ services:
       app:
         condition: service_healthy
     env_file:
-      - path: ./private/tailscale.env
-        required: false
+      - path: ${NEON_ROOT:-${PWD}}/private/tailscale.env
+        required: true
     environment:
       TS_STATE_DIR: /var/lib/tailscale
       TS_AUTH_ONCE: 'true'
@@ -57,7 +57,7 @@ services:
       TS_SOCKS5_SERVER: ''
     volumes:
       - tailscale_state:/var/lib/tailscale
-      - ./private/tailscale-config:/config:ro
+      - ${NEON_ROOT:-${PWD}}/private/tailscale-config:/config:ro
     security_opt: [no-new-privileges:true]
     restart: unless-stopped
     logging:

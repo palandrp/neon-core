@@ -85,7 +85,7 @@ Public mode disables local-password login and opens the loopback-only OAuth list
 | `./scripts/publish.sh status` | Display current route |
 | `./scripts/update.sh` | Rebuild application, back up database, preserve volumes, restore previous publication mode |
 
-`start.sh` clears publication before rebuilding. Use `update.sh` for source upgrades on a running installation. For configuration changes, run `start.sh` then `publish.sh on`; for a hostname change, update the Google redirect URI as well. For secret rotation, verify the new client secret before revoking the previous one. To return to local mode, stop publication, remove the three OAuth settings and run `start.sh`. Local access requires a local password (see [Accounts](accounts.md)).
+`start.sh` clears publication before rebuilding. Use `update.sh` for source upgrades on a running installation. Publication reuses a running app without recreating it. For configuration changes, run `start.sh` then `publish.sh on`; for a hostname change, update the Google redirect URI as well. For secret rotation, verify the new client secret before revoking the previous one. To return to local mode, stop publication, remove the three OAuth settings and run `start.sh`. Local access requires a local password (see [Accounts](accounts.md)).
 
 Inspect `docker compose --profile publication logs --tail=100 tailscale` for enrollment or Funnel failures. Verify the actual node name, approval, DNS, HTTPS and policy. For other failures see [Acceptance](acceptance.md).
 
