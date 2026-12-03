@@ -23,6 +23,7 @@ product-repository/
 | Attribute | Contract |
 | --- | --- |
 | `SLUG`, `TITLE`, `VERSION` | Technical identity, UI name, product version |
+| `DESCRIPTION` (optional) | Plain-text product summary displayed on the About page |
 | `COOKIE_PREFIX`, `DB_FILENAME`, `TIMEZONE` | Persistent deployment identity and date convention |
 | `SCHEMA_VERSION`, `DOMAIN_SCHEMA` | Product schema number and SQL DDL; combine with Core tables |
 | `LEGACY_VERSIONS` | Empty for new products. The supplied legacy adapter supports the historical addition of user display names only; other migrations require an explicit implementation and tests. |
@@ -60,6 +61,8 @@ The Core HTML loads `ui-defaults.js`, product config/guide scripts, `guide.js`, 
 | `guide` | `fields`, `pages`, `forms`, `tasks`, `entries`, optional `headerKey` and `pageGuideCopy` |
 | `topics`, `topicCommands` | Product handbook topics and command examples |
 | `diagnosticRoutes`, `diagnosticActions`, `diagnosticControls` | Browser recording metadata allowlist |
+
+The sidebar version link opens the shared About page for every authenticated role. It uses runtime metadata from `/api/session`; no product-specific hook is called for the About view. `about` is a reserved page name.
 
 Common globals: `api`, `esc`, `attr`, `fmt`, `table`, `kpi`, `badge`, `empty`, `tip`, `showModal`, `formField`, `toast`, `load`, `render`, `renderView`, `session`, `state`, `page`, `query`, `saving`. Render dynamic values using `esc`/`attr`; do not add inline scripts. Core owns sign-in, user administration, audit, role matrix, diagnostic reports and contextual popup behavior. Product code owns domain navigation and views. `state.write` is the server-derived write allowlist; it is not an authorization boundary.
 

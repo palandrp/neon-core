@@ -221,7 +221,7 @@ def end(cap, item):
 UI_ACTIONS = frozenset('click change submit view function api_start api_end api_failed js_error rejection start finish'.split())
 UI_FUNCTIONS = getattr(getattr(PRODUCT,"diagnostics",None),'UI_FUNCTIONS',frozenset('load render renderView showModal editUser'.split()))
 UI_FIELDS = getattr(getattr(PRODUCT,"diagnostics",None),'UI_FIELDS',frozenset('email first_name last_name role enabled'.split()))
-UI_TARGETS = getattr(getattr(PRODUCT,"diagnostics",None),'UI_TARGETS',frozenset('dashboard audit users help diagnostics nav close useredit refresh search form submit control logout'.split()))
+UI_TARGETS = getattr(getattr(PRODUCT,"diagnostics",None),'UI_TARGETS',frozenset('dashboard audit users help diagnostics nav close useredit refresh search form submit control logout'.split())) | {'about'}
 
 def browser_events(raw):
     if not isinstance(raw,list) or len(raw)>MAX_EVENTS: raise DiagnosticError('Invalid browser event list.')

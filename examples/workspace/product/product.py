@@ -1,6 +1,7 @@
 SLUG='neon-workspace'
 TITLE='NEON // Workspace'
 VERSION='0.1.0'
+DESCRIPTION='Example task workspace using NEON Core.'
 COOKIE_PREFIX='neon_workspace'
 DB_FILENAME='neon-workspace.sqlite3'
 TIMEZONE='UTC'

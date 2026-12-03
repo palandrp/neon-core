@@ -8,3 +8,5 @@ Run all commands from the consumer product root, not from `core/`. The examples 
 4. [Acceptance and recovery](acceptance.md)
 
 [Runtime settings](../operations.md) · [Diagnostic reports](../diagnostics.md)
+
+The version link below **Sign out** opens About with the running product and Core versions, API and schema versions, application time zone and authentication mode.

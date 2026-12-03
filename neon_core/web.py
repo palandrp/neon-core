@@ -3,7 +3,7 @@ import sys,os,json,time,hashlib,secrets,base64,sqlite3,threading,uuid,urllib.par
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
-from . import db,access,diagnostics as diag
+from . import db,access,diagnostics as diag, __version__, API_VERSION
 from .config import PRODUCT,adapter
 if PRODUCT.ETL:
  from . import import_ui
@@ -109,7 +109,10 @@ class Handler(BaseHTTPRequestHandler):
     return self.send(200,file.read_bytes(),ctype)
    if method=='GET' and path=='/api/session':
     with db.transaction() as c:u=self.session(c)
-    return self.send(200,{'user':u,'organization':ORG if u else PRODUCT.TITLE,'product':PRODUCT.TITLE,'core_version':__import__('neon_core').__version__,'oauth':OAUTH,'local':not BASE})
+    info={'user':u,'organization':ORG if u else PRODUCT.TITLE,'product':PRODUCT.TITLE,'core_version':__version__,'oauth':OAUTH,'local':not BASE}
+    if u:
+     info.update(product_version=PRODUCT.VERSION,product_slug=PRODUCT.SLUG,product_description=getattr(PRODUCT,'DESCRIPTION',''),core_api=API_VERSION,schema_version=PRODUCT.SCHEMA_VERSION,timezone=db.TZ.key)
+    return self.send(200,info)
    if path=='/api/login' and method=='POST':
     if BASE:raise Error(403,'Local passwords are disabled in public mode.')
     if not allowed_attempt():raise Error(429,'Too many attempts.')

@@ -3,7 +3,7 @@ import json,os,pathlib,subprocess,sys,tempfile,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 PROBE=r"""
 import os,threading,json,http.client,uuid
-from neon_core import db,web,access
+from neon_core import db,web,access,__version__,API_VERSION
 from neon_core.config import PRODUCT
 assert PRODUCT.SLUG==os.environ['EXPECTED_SLUG']
 db.init()
@@ -23,9 +23,11 @@ def call(path,body=None,cookie='',csrf=''):
     finally:conn.close()
 def login(role):
     status,_,headers=call('/api/login',{'email':role+'@example.test','password':'synthetic-password-long'});assert status==200
-    cookie=headers['Set-Cookie'].split(';')[0];status,d,_=call('/api/session',cookie=cookie);assert status==200;assert d['core_version'];return cookie,d['user']['csrf']
+    cookie=headers['Set-Cookie'].split(';')[0];status,d,_=call('/api/session',cookie=cookie);assert status==200;assert d['core_version']==__version__;assert d['product_version']==PRODUCT.VERSION;assert d['product_slug']==PRODUCT.SLUG;assert d['core_api']==API_VERSION;assert d['schema_version']==PRODUCT.SCHEMA_VERSION;assert d['timezone']==db.TZ.key==os.environ['APP_TIMEZONE'];assert d['product_description']==getattr(PRODUCT,'DESCRIPTION','');return cookie,d['user']['csrf']
 try:
     assert call('/api/state')[0]==401
+    assert 'product_version' not in call('/api/session')[1]
+    assert 'schema_version' not in call('/api/session')[1]
     admin,csrf=login('admin');viewer,vcsrf=login('viewer')
     assert call('/api/users',cookie=viewer)[0]==403
     assert call('/api/diagnostics/reports',cookie=viewer)[0]==403
@@ -63,7 +65,7 @@ finally:
 class RuntimeTests(unittest.TestCase):
     def check_product(self,manifest,slug,cwd):
         with tempfile.TemporaryDirectory() as folder:
-            env={**os.environ,'DATA_DIR':folder,'NEON_PRODUCT':manifest,'EXPECTED_SLUG':slug,'LOCAL_URL':'http://localhost:8080','PUBLIC_URL':'','GOOGLE_CLIENT_ID':'','GOOGLE_CLIENT_SECRET':'','NEON_PRODUCT_STATIC':str(cwd/'static'),'PYTHONPATH':str(ROOT)+os.pathsep+str(cwd)}
+            env={**os.environ,'DATA_DIR':folder,'APP_TIMEZONE':'Europe/Paris','NEON_PRODUCT':manifest,'EXPECTED_SLUG':slug,'LOCAL_URL':'http://localhost:8080','PUBLIC_URL':'','GOOGLE_CLIENT_ID':'','GOOGLE_CLIENT_SECRET':'','NEON_PRODUCT_STATIC':str(cwd/'static'),'PYTHONPATH':str(ROOT)+os.pathsep+str(cwd)}
             result=subprocess.run([sys.executable,'-c',PROBE],cwd=cwd,env=env,text=True,capture_output=True,timeout=30)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
     def test_standalone(self):self.check_product('neon_core.default_product','neon-core',ROOT)

@@ -1,7 +1,9 @@
 """Minimal standalone workspace: accounts, audit, help and diagnostics."""
 SLUG='neon-core'
 TITLE='NEON // Core'
-VERSION='0.1.0'
+from . import __version__
+VERSION=__version__
+DESCRIPTION='Shared runtime and design system for NEON products.'
 COOKIE_PREFIX='neon_core'
 DB_FILENAME='neon-core.sqlite3'
 TIMEZONE='UTC'
