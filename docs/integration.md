@@ -24,6 +24,7 @@ product-repository/
 | --- | --- |
 | `SLUG`, `TITLE`, `VERSION` | Technical identity, UI name, product version |
 | `DESCRIPTION` (optional) | Plain-text product summary displayed on the About page |
+| `COMPONENT_VERSIONS` (optional) | Sequence of runtime records: `name`, `version`, optional positive integer `api` and `schema_version`. Displayed in the version link and About for authenticated users. Obtain values from the loaded component, not a deployment pin. |
 | `COOKIE_PREFIX`, `DB_FILENAME`, `TIMEZONE` | Persistent deployment identity and date convention |
 | `SCHEMA_VERSION`, `DOMAIN_SCHEMA` | Product schema number and SQL DDL; combine with Core tables |
 | `LEGACY_VERSIONS` | Empty for new products. The supplied legacy adapter supports the historical addition of user display names only; other migrations require an explicit implementation and tests. |

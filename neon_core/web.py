@@ -5,6 +5,8 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from . import db,access,diagnostics as diag, __version__, API_VERSION
 from .config import PRODUCT,adapter
+from .versioning import component_versions
+COMPONENT_VERSIONS=component_versions(PRODUCT)
 if PRODUCT.ETL:
  from . import import_ui
 ROOT=Path(__file__).resolve().parents[1]/'static'
@@ -112,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
     info={'user':u,'organization':ORG if u else PRODUCT.TITLE,'product':PRODUCT.TITLE,'core_version':__version__,'oauth':OAUTH,'local':not BASE}
     if u:
      info.update(product_version=PRODUCT.VERSION,product_slug=PRODUCT.SLUG,product_description=getattr(PRODUCT,'DESCRIPTION',''),core_api=API_VERSION,schema_version=PRODUCT.SCHEMA_VERSION,timezone=db.TZ.key)
+     if COMPONENT_VERSIONS:info['component_versions']=COMPONENT_VERSIONS
     return self.send(200,info)
    if path=='/api/login' and method=='POST':
     if BASE:raise Error(403,'Local passwords are disabled in public mode.')
