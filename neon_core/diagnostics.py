@@ -18,6 +18,8 @@ import time
 import traceback
 from . import db
 from .config import PRODUCT, adapter
+from .versioning import component_versions
+from .diagnostic_summary import report_summary
 
 VERSION = PRODUCT.VERSION
 MAX_SECONDS = 900
@@ -261,13 +263,17 @@ def finish(c, ident, user, session_key, events, truncated=False):
         if cap['inflight']: raise DiagnosticError('Requests are still running. Wait for them to finish and submit again.')
         if c.execute('SELECT count(*) FROM diagnostic_reports').fetchone()[0] >= MAX_REPORTS: raise DiagnosticError('Report storage is full. Ask an administrator to remove old reports.')
         items=sorted(cap['requests'],key=lambda x:x['sequence'])
-        report={'format_version':1,'application_version':VERSION,'core_version':__import__('neon_core').__version__,'id':ident,'reporter_id':user['id'],'reporter_role':user['role'],
+        browser=browser_events(events)
+        summary=report_summary(items,browser,getattr(getattr(PRODUCT,'diagnostics',None),'UI_ERROR_FUNCTIONS',()))
+        report={'format_version':1,'application_version':VERSION,'core_version':__import__('neon_core').__version__,
+                'component_versions':component_versions(PRODUCT),'summary':summary,
+                'id':ident,'reporter_id':user['id'],'reporter_role':user['role'],
                 'started_at':cap['started'],'finished_at':db.now(),'duration_ms':round((time.monotonic()-cap['clock'])*1000),
                 'truncated':bool(cap['truncated'] or truncated or any(x.get('functions_truncated') for x in items)),'metrics_start':cap['initial_metrics'],'metrics_end':metrics(),
-                'browser_events':browser_events(events),'requests':items,
+                'browser_events':browser,'requests':items,
                 'notes':'Business field allowlist; response summaries only. Function return events do not distinguish exceptions. Process metrics include concurrent work.'}
         body=json.dumps(report,ensure_ascii=True,separators=(',',':'))
-        client_errors=sum(x['action'] in ('api_failed','js_error','rejection') for x in report['browser_events'])
+        client_errors=summary['browser_error_count']
         c.execute('INSERT INTO diagnostic_reports(id,actor,role,session_key,created,started,duration_ms,request_count,error_count,browser_event_count,client_error_count,version,truncated,body) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                   (ident,user['id'],user['role'],session_key,report['finished_at'],cap['started'],report['duration_ms'],len(items),sum((x.get('status') or 0)>=400 for x in items),len(report['browser_events']),client_errors,VERSION,int(report['truncated']),body))
         # Freeze the report until the database transaction commits.
